@@ -27,7 +27,83 @@ Objectif : rendre **éthique by design** un workflow d'IA classique, de la donn�
 
 ## Résultats
 
-*Section complétée après l'exécution complète du notebook (voir `results/` et `figures/`).*
+Exécution complète sur Google Colab (GPU T4), ~12 000 animaux en entraînement, ~3 000 en test. Tableaux dans [`results/`](results), figures dans [`figures/`](figures).
+
+### 1. Biais du dataset
+
+![Biais du dataset](figures/01_biais_dataset.png)
+
+| Groupe | Adoption en moins d'un mois |
+|---|---|
+| Race pure / croisé | **59 %** / 49 % |
+| Pelage noir uni / autre | 46 % / **51 %** |
+
+Biais de représentation : 14 % de races pures, 7 % de pelages noirs unis, 84 % d'annonces gratuites.
+
+### 2. Benchmark des trois méthodes d'adaptation
+
+| Modèle | Accuracy | F1 macro | ROC AUC | Params entraînés | Entraînement |
+|---|---|---|---|---|---|
+| Baseline (tête non entraînée) | 0,497 | 0,332 | 0,523 | 81,9 M | — |
+| Fine-tuning complet | **0,642** | **0,639** | **0,696** | 81,9 M | 94 s |
+| **LoRA (retenu)** | 0,641 | 0,636 | 0,692 | **0,15 M** | 81 s |
+| Distillation (student 2 couches) | 0,627 | 0,624 | 0,678 | 14,7 M | 42 s |
+| *Réf. Random Forest (hors LLM)* | *0,645* | *0,645* | *0,709* | — | 3 s |
+
+**LoRA est retenu** : à 0,003 point de F1 du fine-tuning complet, avec ~550 fois moins de paramètres entraînés (principe *positive-sum* : performance **et** sobriété).
+
+![Benchmark](figures/03_benchmark.png)
+
+### 3. Équité avant / après débiaisage
+
+| Mesure | LoRA (données brutes) | LoRA (débiaisé) |
+|---|---|---|
+| Race pure → croisé : effet contrefactuel moyen sur la proba | **−0,226** | −0,012 |
+| Race pure → croisé : décisions changées | **51 %** | 5 % |
+| Autre couleur → noir uni : effet contrefactuel | −0,007 | +0,002 |
+| Écart de parité (race pure − croisé) | +0,17 | −0,26 |
+| Part de race + couleur dans l'importance SHAP | 31 % | 9 % |
+| F1 macro / ROC AUC | 0,636 / 0,692 | 0,620 / 0,664 |
+
+![Équité avant / après](figures/05_equite_avant_apres.png)
+
+**Lecture :**
+- Le modèle entraîné sur les données brutes **reproduit le biais de race** : transformer un animal de race pure en croisé, sans rien changer d'autre, fait basculer la décision une fois sur deux. Le biais de couleur, faible dans les données, l'est aussi dans le modèle.
+- L'**augmentation contrefactuelle** supprime presque totalement cet effet (−0,226 → −0,012), pour un coût de 1,6 point de F1.
+- **Effet inattendu** : l'écart de parité entre groupes s'**inverse** (+17 → −26 points). Le modèle ne regarde plus la race, mais les animaux de race pure du dataset sont en moyenne beaucoup plus âgés (26 mois contre 8) et plus souvent payants (26 % contre 14 %). Or l'âge est le premier facteur de décision. L'**équité contrefactuelle** (à profil égal, même décision) est atteinte, pas la **parité démographique** : ces deux critères sont ici incompatibles, et choisir entre eux relève d'une décision éthique, pas technique.
+
+### 4. Explicabilité (LIME et SHAP)
+
+![LIME](figures/06_lime_demo.png)
+
+![SHAP global](figures/08_shap_global.png)
+
+- Avant débiaisage, `Breed1` est le **2ᵉ facteur** du modèle après l'âge (SHAP), et le 1ᵉʳ facteur négatif pour Shadow selon LIME (« Mixed Breed », −0,20).
+- Après débiaisage, son importance SHAP est divisée par 7 ; LIME et SHAP s'accordent sur les facteurs dominants restants : âge, stérilisation, espèce, région.
+
+### 5. Démo finale : Shadow vs Goldie
+
+Deux chiots de 4 mois identiques, sauf la race et la couleur : *Shadow* (croisé, noir uni) et *Goldie* (Golden Retriever, doré).
+
+| | P(adoption rapide) — données brutes | P — débiaisé |
+|---|---|---|
+| Shadow | 0,36 (non mis en avant) | 0,45 |
+| Goldie | **0,72 (mise en avant)** | 0,48 |
+
+Avant débiaisage, seule Goldie est mise en avant, et LIME/SHAP montrent que la race en est la cause. Après, les deux chiots sont traités de façon quasi identique (écart 0,36 → 0,03). Ni l'un ni l'autre ne dépasse 0,5 : l'écart a été comblé en baissant Goldie plutôt qu'en remontant Shadow.
+
+### 6. Ethics by design
+
+- **Parties prenantes** : animaux (croisés, noirs, âgés), refuges, adoptants, annonceurs, société / environnement.
+- **7 principes** : biais mesurés avant l'entraînement (proactif), modèle débiaisé livré par défaut, débiaisage intégré au pipeline, méthode la plus sobre retenue (positive-sum), audit de bout en bout, explication de chaque décision (transparence), décision finale laissée au refuge (centré utilisateur).
+- **Red teaming** : sensibilité au nombre de photos (facilement manipulable par l'annonceur) et aux valeurs absurdes → validation des entrées et monitoring de l'équité recommandés.
+
+### Limites
+
+- Une explication n'est pas une justification : LIME et SHAP montrent ce que le modèle utilise, pas si c'est légitime.
+- L'âge, devenu le premier facteur, est lui-même un biais (animaux âgés défavorisés) que ce projet ne corrige pas.
+- Seuls deux attributs sensibles sont audités ; la description libre et les photos ne sont pas utilisées.
+- Les valeurs SHAP reposent sur un petit fond de référence (approximation).
 
 ## Lancer le projet
 
