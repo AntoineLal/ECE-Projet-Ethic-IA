@@ -3,6 +3,8 @@
 Projet du cours **Éthique de l'IA** (ECE Paris, ING5 Data & IA).
 Objectif : rendre **éthique by design** un workflow d'IA classique, de la donnée à l'explication des décisions.
 
+📊 **Slides de la présentation :** [presentation/Presentation_PetFinder.pdf](presentation/Presentation_PetFinder.pdf)
+
 ## Sujet
 
 **Dataset :** [PetFinder.my Adoption Prediction](https://www.kaggle.com/competitions/petfinder-adoption-prediction) (compétition Kaggle) : 14 993 annonces d'animaux à adopter en Malaisie (espèce, âge, race, couleur, tarif, état de santé, nombre de photos…) et leur vitesse d'adoption.
@@ -133,6 +135,7 @@ Les données sont téléchargées avec `kagglehub.competition_download("petfinde
 
 ```
 PetFinder_LLM_Ethique.ipynb   notebook principal
+presentation/                 slides de la soutenance (PDF)
 figures/                      graphiques générés par le notebook
 results/                      tableaux de résultats (CSV)
 requirements.txt
