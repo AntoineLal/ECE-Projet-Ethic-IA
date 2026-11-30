@@ -1,0 +1,22 @@
+# Données Kaggle (soumises aux règles de la compétition, non redistribuables)
+data/
+*.csv.zip
+train.csv
+test.csv
+
+# Sorties d'entraînement / poids des modèles
+out/
+*.safetensors
+*.bin
+*.pt
+
+# Identifiants
+kaggle.json
+access_token
+.env
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/

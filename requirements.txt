@@ -1,0 +1,13 @@
+torch
+transformers>=4.46
+peft
+accelerate
+kagglehub
+lime
+shap
+scikit-learn
+pandas
+numpy
+matplotlib
+seaborn
+jupyter
