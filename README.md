@@ -31,17 +31,27 @@ Objectif : rendre **éthique by design** un workflow d'IA classique, de la donn�
 
 ## Lancer le projet
 
+### Google Colab (recommandé, GPU T4 : ~15-25 min)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AntoineLal/ECE-Projet-Ethic-IA/blob/main/PetFinder_LLM_Ethique.ipynb)
+
 1. Accepter les règles de la compétition : <https://www.kaggle.com/competitions/petfinder-adoption-prediction/rules>
-2. Configurer un token Kaggle (`~/.kaggle/kaggle.json` ou `~/.kaggle/access_token`).
-3. Installer les dépendances et exécuter le notebook :
+2. Dans Colab : *Exécution > Modifier le type d'exécution > **T4 GPU***.
+3. Ajouter un secret Colab (icône 🔑) nommé `KAGGLE_API_TOKEN` contenant le token Kaggle (`KGAT_...`), avec l'accès au notebook activé.
+4. *Exécution > Tout exécuter*. À la fin, une archive `resultats_petfinder.zip` (figures + tableaux) est téléchargée.
+
+Optimisations GPU : précision mixte fp16, batchs de 64 (entraînement) et 512 (inférence), padding dynamique, cache des prédictions pour LIME/SHAP, contrefactuels vectorisés.
+
+### En local
 
 ```bash
 pip install -r requirements.txt
 jupyter notebook PetFinder_LLM_Ethique.ipynb
 ```
 
+Le token Kaggle est lu depuis `~/.kaggle/access_token` ou `~/.kaggle/kaggle.json`. Sans GPU, le notebook bascule automatiquement sur un sous-échantillon (4 000 animaux en entraînement, 1 500 en test, 2 époques), nettement plus lent.
+
 Les données sont téléchargées avec `kagglehub.competition_download("petfinder-adoption-prediction")`.
-Sur **GPU (Google Colab)**, le notebook utilise toutes les données ; sur **CPU**, il bascule automatiquement sur un sous-échantillon (4 000 animaux en entraînement, 1 500 en test, 2 époques).
 
 ## Structure
 
